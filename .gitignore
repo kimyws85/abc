@@ -1,0 +1,6 @@
+client_secret*.json
+credentials*
+*.enc
+.env
+.download.tmp
+__pycache__/

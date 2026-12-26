@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 자료실</title>
+<style>
+  :root { --navy:#14113a; --indigo:#3b2f8f; --cyan:#22c3d6; --bg:#f4f3fa; --ink:#1f1d33; --muted:#6b6885; --line:#e3e1f0; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 "Pretendard","Malgun Gothic",system-ui,sans-serif; }
+  header { background:var(--navy); color:#fff; padding:40px 20px 34px; }
+  .wrap { max-width:1080px; margin:0 auto; }
+  header h1 { margin:0; font-size:32px; }
+  header p { margin:6px 0 20px; color:#c9c7e6; }
+  nav { display:flex; flex-wrap:wrap; gap:10px; }
+  .btn { display:inline-block; padding:10px 20px; border-radius:8px; background:var(--indigo); color:#fff; text-decoration:none; font-weight:700; font-size:15px; border:0; }
+  .btn:hover { filter:brightness(1.15); }
+  .btn.ghost { background:transparent; border:1px solid #6d69a8; }
+  .btn:focus-visible, input:focus-visible { outline:3px solid var(--cyan); outline-offset:2px; }
+  main { padding:8px 20px 40px; }
+  h2 { font-size:22px; margin:36px 0 14px; color:var(--navy); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr)); gap:20px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:0 2px 10px rgba(20,17,58,.06); }
+  .card iframe { width:100%; aspect-ratio:16/9; border:0; display:block; background:var(--navy); }
+  .body { padding:18px 20px 22px; }
+  .body h3 { margin:0 0 12px; font-size:19px; }
+  .weather { padding:8px 24px 20px; overflow-x:auto; }
+  .weather h3 { margin:18px 0 8px; font-size:18px; color:var(--indigo); }
+  table { border-collapse:collapse; width:100%; font-size:15px; }
+  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; }
+  input { width:100%; max-width:340px; padding:10px 14px; border:1px solid var(--line); border-radius:8px; font:inherit; margin-bottom:12px; }
+  .badge { display:inline-block; padding:2px 10px; border-radius:20px; font-size:13px; background:#eeedf9; color:var(--muted); white-space:nowrap; }
+  .badge.on { background:#dcf5f8; color:#0b6775; }
+  a { color:var(--indigo); }
+  .btn.add { background:var(--cyan); color:var(--navy); cursor:pointer; font-family:inherit; }
+  #status { min-height:1.6em; margin-top:12px; color:var(--cyan); font-size:14px; }
+  #status.error { color:#ff9d9d; }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:20px; }
+  @media (max-width: 600px) {
+    header { padding:24px 16px 14px; }
+    header h1 { font-size:26px; }
+    main { padding:0 12px 28px; }
+    h2 { font-size:20px; margin:28px 0 12px; }
+    nav { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    nav .btn { padding:11px 4px; text-align:center; font-size:14px; }
+    nav .btn.add, nav #folder { grid-column:1 / -1; }
+    .btn { min-height:44px; }
+    .body { padding:14px 16px 18px; }
+    .body .btn, .weather > p .btn { display:block; text-align:center; }
+    input { max-width:none; font-size:16px; }
+    .weather { padding:4px 14px 14px; }
+    /* 표는 한 행을 한 묶음으로 쌓는다 */
+    table, tbody, tr, td { display:block; width:100%; }
+    thead, tr.head { display:none; }
+    tr { padding:8px 0; border-bottom:1px solid var(--line); }
+    td { display:flex; justify-content:space-between; gap:12px; padding:3px 2px; border:0; text-align:right; overflow-wrap:anywhere; }
+    td[data-label]::before { content:attr(data-label); color:var(--muted); flex:none; text-align:left; }
+    /* 문서 표: 첫 칸은 제목, 나머지는 2열로 배치. 2칸짜리 표는 이름-값 한 줄 */
+    .weather table:not(.list) tr:not(.head) { display:grid; grid-template-columns:1fr 1fr; column-gap:16px; }
+    .weather table:not(.list) td:first-child { grid-column:1 / -1; justify-content:flex-start; font-weight:700; }
+    .weather table:not(.list) td:first-child::before { content:none; }
+    .weather table.pair tr:not(.head) { grid-template-columns:auto 1fr; }
+    .weather table.pair td:first-child { grid-column:auto; font-weight:400; color:var(--muted); }
+    .weather table.pair td:last-child::before { content:none; }
+    .weather table.pair td:last-child { justify-content:flex-end; }
+    .weather td[data-label="최저 / 최고"] { grid-column:1 / -1; }
+    header, main, .grid > *, .card { min-width:0; max-width:100%; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>AI 자료실</h1>
+    <p>Google 드라이브 <b>ai</b> 폴더의 발표 자료와 문서</p>
+    <nav>
+      <a class="btn" href="#slides">슬라이드</a>
+      <a class="btn ghost" href="#docs">문서</a>
+      <a class="btn ghost" href="#files">파일 목록</a>
+      <button type="button" class="btn add" data-upload>+ 드라이브에 넣기</button>
+      <a class="btn ghost" id="folder" target="_blank" rel="noopener">드라이브 폴더 열기</a>
+    </nav>
+    <div id="status" role="status" aria-live="polite"></div>
+    <input id="picker" type="file" multiple hidden>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="slides"><h2>슬라이드</h2><div class="grid" id="deck-list"></div></section>
+  <section id="docs"><h2>문서</h2><div id="doc-list"></div></section>
+  <section id="files">
+    <h2>파일 목록</h2>
+    <input id="search" type="search" placeholder="파일 이름 검색" aria-label="파일 이름 검색">
+    <div class="card weather">
+      <table class="list"><thead><tr><th>이름</th><th>종류</th><th>수정일</th><th>공개 범위</th></tr></thead><tbody id="rows"></tbody></table>
+    </div>
+  </section>
+</main>
+<footer id="synced"></footer>
+
+<script src="data.js"></script>
+<script>
+const data = window.DRIVE_DATA || { files: [], folder: "#", synced: "없음" };
+const SLIDES = "application/vnd.google-apps.presentation";
+
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+const link = (href, text, cls) => el("a", { href, textContent: text, className: cls || "", target: "_blank", rel: "noopener" });
+
+document.getElementById("folder").href = data.folder;
+document.getElementById("synced").textContent = "마지막 동기화: " + data.synced;
+
+const decks = data.files.filter(f => f.type === SLIDES);
+function addDeck(f) {
+  const frame = el("iframe", { src: `https://docs.google.com/presentation/d/${f.id}/embed?start=false&loop=false`, title: f.name, loading: "lazy", allowFullscreen: true });
+  const body = el("div", { className: "body" }, el("h3", { textContent: f.name }), link(f.link, "Google 슬라이드에서 열기", "btn"));
+  document.getElementById("deck-list").append(el("article", { className: "card" }, frame, body));
+}
+
+decks.forEach(addDeck);
+
+function addFile(f) {
+  data.files.push(f);
+  if (f.type === SLIDES) addDeck(f);
+  render(document.getElementById("search").value);
+}
+
+// 제목, 표, 목록, 문단만 지원하는 간단한 마크다운 표시 (HTML 로 해석하지 않는다)
+function markdown(src, target) {
+  const clean = s => s.replace(/\*\*/g, "").replace(/\[(.+?)\]\(.+?\)/g, "$1");
+  let table = null, list = null, labels = [];
+  for (const line of src.split(/\r?\n/)) {
+    if (line.startsWith("|")) {
+      if (/^\|[\s:|-]+\|$/.test(line)) continue;
+      const head = !table;
+      if (head) { table = el("table"); target.append(table); }
+      const cells = line.slice(1, -1).split("|").map(c => clean(c.trim()));
+      if (head) { labels = cells; table.classList.toggle("pair", cells.length === 2); }
+      table.append(el("tr", { className: head ? "head" : "" }, ...cells.map((c, i) => {
+        const cell = el(head ? "th" : "td", { textContent: c });
+        if (!head) cell.dataset.label = labels[i];
+        return cell;
+      })));
+      continue;
+    }
+    table = null;
+    if (line.startsWith("- ")) {
+      if (!list) { list = el("ul"); target.append(list); }
+      list.append(el("li", { textContent: clean(line.slice(2)) }));
+      continue;
+    }
+    list = null;
+    if (line.startsWith("#")) target.append(el("h3", { textContent: clean(line.replace(/^#+\s*/, "")) }));
+    else if (line.trim()) target.append(el("p", { textContent: clean(line) }));
+  }
+}
+for (const f of data.files.filter(f => f.content)) {
+  const card = el("article", { className: "card weather" });
+  markdown(f.content, card);
+  card.append(el("p", {}, link(f.link, "드라이브에서 원본 열기", "btn")));
+  document.getElementById("doc-list").append(card);
+}
+
+const kind = f => f.type === SLIDES ? "슬라이드" : f.name.endsWith(".md") ? "마크다운" : "파일";
+function render(query = "") {
+  const rows = data.files.filter(f => f.name.toLowerCase().includes(query.toLowerCase())).map(f =>
+    el("tr", {},
+      el("td", {}, link(f.link, f.name)),
+      el("td", { textContent: kind(f) }),
+      el("td", { textContent: new Date(f.modified).toLocaleDateString("ko-KR") }),
+      el("td", {}, el("span", { className: "badge" + (f.public ? " on" : ""), textContent: f.public ? "링크 공개" : "비공개" }))));
+  for (const row of rows) ["이름", "종류", "수정일", "공개 범위"].forEach((name, i) => row.children[i].dataset.label = name);
+  document.getElementById("rows").replaceChildren(...(rows.length ? rows : [el("tr", {}, el("td", { colSpan: 4, textContent: "해당하는 파일이 없습니다." }))]));
+}
+document.getElementById("search").addEventListener("input", e => render(e.target.value));
+render();
+</script>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script src="upload.js"></script>
+</body>
+</html>
